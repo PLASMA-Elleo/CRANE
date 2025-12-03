@@ -4,6 +4,7 @@ src/cmake-build-*
 
 # macOS metadata
 .DS_Store
+**/.DS_Store
 
 # Compiled objects and libraries
 *.o
