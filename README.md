@@ -1,11 +1,23 @@
-# Build & Installation
+# CREST
 
-Clone this repository to local using `git clone`, then run `make`, This will produce the executable tool.
+A light-weight CFL-reachability compilation and analysis tool running on Ubuntu (version 20.04 or later). 
 
-## Generate Solver Code
+## Setup
+
+### Build CREST
+
+Clone this repository to local using `git clone`, then enter the directory of CREST and use `./setup.sh` to build CREST.
+
+### Setup Running Environment
+
+Type `source ./crest` to the terminal under the directory of CREST.
+
+
+
+## Usage
 
 ```
-./CFGCompilation <GRAMMAR> [OPTIONS]
+cflr <GRAMMAR> <GRAPH> [OPTIONS] 
 ```
 
 
@@ -19,14 +31,6 @@ where A denotes the symbol on the left-hand side of a production rule and B, C d
 
 **Note**: B and C are optional, and the symbols should be separated by a tab character `\t`. Any variable symbol (symbols that can have a variable index) should end with '_i'. You can use a key word 'Target' to highlight the target symbol (a.k.a. the start symbol) of the grammar. 
 
-After execution, the code file will be created. Compile it using a C++20 compiler.
-`g++ -std=c++20 -o generated generated.cpp -O3 -pthread`
-
-## Run the Generated Solver
-
-```
-./generated <GRAPH> [OPTIONS]
-```
 
 `<GRAPH>` file name should end with '.dig', and each edge should be written in a line with the following format:
 
@@ -39,3 +43,44 @@ After execution, the code file will be created. Compile it using a C++20 compile
 ```
 1    2    X_i    3
 ```
+
+Type `cflr -help` for more help information about the options.
+
+
+```
+cflr -c <GRAMMAR> [OPTIONS]
+```
+
+`cflr -c <GRAMMAR>` will invoke the built-in grammar compiler to generate a specialized analyzer source file (by default `cflranalyzer.cpp`) from the given grammar, and then compile it to an executable `cflranalyzer`. The `<GRAMMAR>` file name should end with `.cfg`.
+
+
+## Test Suit
+
+`./test` collects some test cases, with two grammars for alias analysis analysis and value-flow analysis, `aa.cfg` and `vf.cfg`, and some test graphs, `*-aa.dig` and `*-vf.dig`.
+
+
+## Project Structure
+
+```
+./
+|--src                  # source files
+|  |--include           # header files
+|  |  |--CFLGrammar     # CFL-reachability grammar
+|  |  |--CFLGraph       # CFL-reachability graph
+|  |  |--CFLRSolver     # CFL-reachability solver
+|  |  |--Util           # Utility methods
+|  |  `--CFGCompiler    # Grammar compiler interfaces
+|  |--lib               # library files
+|  |  |--Util           # Utilities implementation
+|  |  |--CFLGrammar     # Grammar implementation
+|  |  |--CFLGraph       # Graph implementation
+|  |  |--CFLRSolver     # Solver implementation
+|  |  `--CFGCompiler    # Grammar compiler implementation
+|  `--bin               # sources of executables (e.g., cflr, cflra template)
+|--test                 # test suite
+|--setup.sh             # installation script
+`--README.md            # readme
+```
+
+
+

@@ -208,6 +208,7 @@ void ArgumentProcessor::parseOptions(const std::string& mod, const std::string& 
 void ArgumentProcessor::printHelpInfo()
 {
     msg() << "Usage: cflr <GRAMMAR> <GRAPH> [OPTIONS]" << std::endl;
+    msg() << "       cflr -c <GRAMMAR>        (compile grammar only)" << std::endl;
 
     int field_width = 25;
     for (auto& it : Option::getOptionMap())

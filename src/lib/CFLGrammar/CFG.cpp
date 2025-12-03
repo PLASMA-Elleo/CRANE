@@ -101,6 +101,13 @@ void CFG::checkSymbTypes()
         else
             typedSymbMap[CFGSymbTy::Terminal].insert(s);
     }
+
+    for (auto& it : id2nameSymbMap)
+    {
+        CFGSymb s = it.first;
+        if (checkPropSymb(s))
+            typedSymbMap[CFGSymbTy::Propagate].insert(s);
+    }
 }
 
 
@@ -225,6 +232,28 @@ void CFG::printUsage(CREST::CFGSymb s)
             msg() << std::endl;
         }
     }
+}
+
+
+bool CFG::checkPropSymb(CFGSymb s)
+{
+    if (isaTerminal(s) || isaTargetSymb(s))
+        return false;
+
+    for (auto& rule : getUsage(s))
+    {
+        for (auto& rhs : rule.second)
+        {
+            if (rhs.size() > 2)
+                return false;
+            if (rhs.size() == 2)
+            {
+                if (!isaTerminal(rhs[0]) && !isaTerminal(rhs[1]))
+                    return false;
+            }
+        }
+    }
+    return true;
 }
 
 

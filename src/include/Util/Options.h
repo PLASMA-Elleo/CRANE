@@ -21,6 +21,9 @@ enum TypeName
     POCR,
     Skewed,
     NPOCR,
+    SpanForward,
+    SpanForwardParallel,
+    SpanForwardParallelOpt,
 };
 }
 
@@ -30,7 +33,6 @@ public:
     Options() = delete; // we do not want to create any Options instance
 
     static const OptionAssignTy<bool> HelpInfo;
-    static const OptionAssignTy<uint32_t> TimeLimit;
     static const OptionAssignTy<bool> SolveCFLR;
     static const OptionSelectTy Solver;
     static const OptionAssignTy<std::string> OutputGraphName;
@@ -44,15 +46,17 @@ public:
     static OptionAssignTy<bool> OptSolver;
     static OptionAssignTy<bool> RecordPropEdges;
     static OptionAssignTy<bool> SimplifyCircularUsage;
+    static const OptionAssignTy<uint32_t> TimeLimit;
+    static const OptionAssignTy<uint32_t> NumOfThreads;
+
+    /// Activate cycle elimination in edge-critical graphs
+    static const OptionAssignTy<bool> ECGSCC;
 
     static const OptionAssignTy<bool>SimplifyG;
     static OptionAssignTy<bool> OptimizeSolver;
     static const OptionAssignTy<bool> DyckAwareO;
     static const OptionAssignTy<bool> SpanForwardS;
     static const OptionAssignTy<bool> SpanForwardParallelS;
-
-    /// Activate cycle elimination in edge-critical graphs
-    static const OptionAssignTy<bool> ECGSCC;
 
 };
 

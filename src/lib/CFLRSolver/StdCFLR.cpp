@@ -21,7 +21,7 @@ StdCFLR::StdCFLR(CFG* grammar, CFLAdjList* graph) :
 }
 
 
-uint64_t StdCFLR::solve()
+void StdCFLR::solve()
 {
     initSolver();
     do
@@ -33,15 +33,13 @@ uint64_t StdCFLR::solve()
             processCFLItem(item);
         }
     } while (reanalyze);
-
-    return getNumOfChecks();
 }
 
 
 void StdCFLR::initSolver()
 {
     /// Add all edges in the graph into the worklist
-    for (auto node : *graph())
+    for (auto& node : *graph())
     {
         NodeID nodeId = node.first;
         for (auto& lblSuccs : graph()->getSuccessors(nodeId))
@@ -52,7 +50,7 @@ void StdCFLR::initSolver()
     }
 
     /// Add self-cycles for empty rules, i.e., X ::= epsilon
-    for (auto node : *graph())
+    for (auto& node : *graph())
     {
         NodeID nodeId = node.first;
         for (CFGSymb lhs : grammar()->getEmptyRules())
@@ -153,9 +151,6 @@ std::unordered_set<Label> StdCFLR::unarySumm(Label lbl)
 
     for (auto lhs : lhsSet)
     {
-        if (!lhs)
-            continue;
-
         if (grammar()->isaVariantSymb(lhs) && grammar()->isaVariantSymb(lbl.first))
             retVal.insert(Label(lhs, lbl.second));
         else
@@ -173,9 +168,6 @@ std::unordered_set<Label> StdCFLR::binarySumm(Label lbl1, Label lbl2)
 
     for (auto lhs : lhsSet)
     {
-        if (!lhs)       // a fault label
-            continue;
-
         if (grammar()->isaVariantSymb(lbl1.first))
         {
             if ((grammar()->isaVariantSymb(lbl2.first) && lbl1.second == lbl2.second)
@@ -204,7 +196,6 @@ std::unordered_set<Label> StdCFLR::binarySumm(Label lbl1, Label lbl2)
 
 bool StdCFLR::checkAndAddEdge(NodeID srcId, NodeID dstId, Label lbl)
 {
-    if (!lbl.first) return false;
     checks++;
 
     // TODO: store prop edges?
@@ -223,7 +214,6 @@ bool StdCFLR::checkAndAddEdge(NodeID srcId, NodeID dstId, Label lbl)
 
 BitVector StdCFLR::checkAndAddEdges(NodeID srcId, const BitVector& dstData, Label lbl)
 {
-    if (!lbl.first) return {};
     checks += dstData.count();
 
     if (Options::OptSolver() && CompressedCFG(_grammar).isaPropSymb(lbl.first))
@@ -240,7 +230,6 @@ BitVector StdCFLR::checkAndAddEdges(NodeID srcId, const BitVector& dstData, Labe
 
 BitVector StdCFLR::checkAndAddEdges(const BitVector& srcData, NodeID dstId, Label lbl)
 {
-    if (!lbl.first) return {};
     checks += srcData.count();
 
     if (Options::OptSolver() && CompressedCFG(_grammar).isaPropSymb(lbl.first))

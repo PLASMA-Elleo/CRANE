@@ -13,6 +13,9 @@
 
 namespace CREST
 {
+// Forward declaration to allow friend access from CFGCompiler
+class CFGCompiler;
+
 /**
  * Types of symbols of a grammar. Each distinct string symbol is allocated with an unique index.
  */
@@ -74,12 +77,12 @@ private:
  */
 class CFG
 {
+    // Allow CFGCompiler to access internal grammar structures for code generation
+    friend class CFGCompiler;
     friend class TranAwareCFG;
     friend class SkewedCFG;
     friend class CompressedCFG;
     friend class DyckAwareCFG;
-
-    friend class CFGCompiler;
 
 public:
     using CFGRHS = std::vector<CFGSymb>;   // holding the right-hand side of a rule.
@@ -95,7 +98,7 @@ public:
     /// Get the LHS symbol from unary rules X ::= Y
     const std::unordered_set<CFGSymb>& getLHS(CFGSymb rhs) const;
     /// Get the LHS symbol of a binary production X ::= Y Z
-    const std::unordered_set<CFGSymb>& getLHS(CFGSymb rhs1, CFGSymb rhs2) const;
+    const std::unordered_set<CFGSymb>& getLHS(CFGSymb rhs1, CFGSymb rhs) const;
 
     /// Get the RHSs of the rules of 'n'
     const std::set<CFGRHS>& getRHSs(CFGSymb n)
@@ -113,13 +116,13 @@ public:
         return it->second;
     }
 
-    bool hasSymbol(std::string& s)
+    bool hasSymbol(const std::string &s)
     { return name2idSymbMap.find(s) != name2idSymbMap.end(); }
 
     bool hasRule(CFGSymb lhs, const CFGRHS& rhs)
     { return l2rRules[lhs].find(rhs) != l2rRules[lhs].end(); }
 
-    CFGSymb getSymbID(std::string& name)
+    CFGSymb getSymbID(const std::string &name)
     {
         assert(hasSymbol(name) && "Attempting to access a non-existing symbol!!");
         return name2idSymbMap[name];
@@ -127,7 +130,7 @@ public:
 
     std::string getSymbName(CFGSymb id)
     {
-        auto it = id2nameSymbMap.find(id);
+        const auto &it = id2nameSymbMap.find(id);
         if (it == id2nameSymbMap.end())
             return "???";
         return id2nameSymbMap[id];
@@ -153,15 +156,23 @@ public:
     /// Return true if 's' is a variant symbol (a symbol that can have a numeric subscript), otherwise false.
     bool isaVariantSymb(CFGSymb c)
     {
-        static auto& varSymbs = typedSymbMap[CFGSymbTy::Variant];
-        return varSymbs.find(c) != varSymbs.end();
+        const auto &it = typedSymbMap.find(CFGSymbTy::Variant);
+        if (it == typedSymbMap.end())
+            return false;
+        return it->second.find(c) != it->second.end();
     }
 
     /// Return true if 's' is a target symbol, otherwise false.
     bool isaTargetSymb(CFGSymb s)
     {
-        static auto& tgtSymbs = typedSymbMap[CFGSymbTy::Target];
+        const auto &tgtSymbs = typedSymbMap[CFGSymbTy::Target];
         return tgtSymbs.find(s) != tgtSymbs.end();
+    }
+
+    bool isaPropSymb(CFGSymb s)
+    {
+        const auto& tranSymbs = typedSymbMap[CFGSymbTy::Propagate];
+        return tranSymbs.find(s) != tranSymbs.end();
     }
 
     /// Usage info of s
@@ -188,6 +199,7 @@ protected:
     void checkSymbTypes();   // classify symbols into different types
     bool checkNonterminal(CFGSymb s);   // check whether 's' is a nonterminal
     bool checkVariantSymb(CFGSymb s);   // check whether 's' is a variant symbol (i.e., s_i)
+    bool checkPropSymb(CFGSymb s);
 
     /// Number of symbols
     CFGSymb symbIdx;

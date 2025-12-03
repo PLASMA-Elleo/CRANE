@@ -14,7 +14,7 @@
 
 namespace CREST
 {
-class StdCFLR;
+class SolverBase;
 
 /**
  * Basis of CFL-reachability handler
@@ -33,11 +33,11 @@ public:
     { return _grammar; }
 
     /// Get the graph.
-    CFLAdjList* graph()
+    GraphBase *graph()
     { return _graph; }
 
     /// Get the solver.
-    StdCFLR* solver()
+    SolverBase *solver()
     { return _solver; }
 
     /// Parse the input file names
@@ -70,8 +70,8 @@ private:
     std::string _grammarName;
     std::string _graphName;
     CFG* _grammar;
-    CFLAdjList* _graph;
-    StdCFLR* _solver;
+    GraphBase *_graph;
+    SolverBase *_solver;
 };
 
 }   // end namespace CREST

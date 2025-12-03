@@ -1,3 +1,23 @@
 .idea/
 build/
-src/cmake-build-default/
+src/cmake-build-*
+
+# macOS metadata
+.DS_Store
+
+# Compiled objects and libraries
+*.o
+*.a
+*.so
+*.dylib
+
+# Executables
+*.out
+*.exe
+bin/
+
+# Generated files from CMake or other tools
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json

@@ -128,8 +128,7 @@ void DyckAwareCFG::searchRpViaLp(CFGSymb n, CFGSymb lp, CFGSymb head)
     bool rightRecursive = false;
     for (auto& rhs : _cfg->getRHSs(n))
     {
-        // if (rhs[0] == n)   // n ::= n X
-        if (!rhs.empty() && rhs[0] == n)
+        if (rhs[0] == n)   // n ::= n X
             return;
         if (rhs.size() == 2 && rhs[1] == n)
             rightRecursive = true;

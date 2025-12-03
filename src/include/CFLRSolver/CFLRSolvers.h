@@ -15,72 +15,21 @@
 
 namespace CREST
 {
-/*!
- * CFL-reachability worklist item. Each item is an edge containing the info of source, destination, label and attribute.
- */
-class CFLItem
+class SolverBase
 {
-private:
-    NodeID _src;   // source
-    NodeID _dst;   // destination
-    Label _lbl;   // label
-    uint32_t _attr;   // attribute
-
 public:
-    /// Constructor
-    CFLItem(NodeID src, NodeID dst, Label lbl, uint32_t attribute = 0) :
-            _src(src), _dst(dst), _lbl(std::move(lbl)), _attr(attribute)
-    {}
-
-    inline NodeID src() const
-    { return _src; }
-
-    inline NodeID dst() const
-    { return _dst; }
-
-    inline Label label() const
-    { return _lbl; }
-
-    inline uint32_t attr() const
-    { return _attr; }
-
-    /// Methods for comparison
-    //@{
-    inline bool operator<(const CFLItem& rhs) const
-    {
-        if (_src != rhs._src) return _src < rhs._src;
-        if (_dst != rhs._dst) return _dst < rhs._dst;
-        return _lbl < rhs._lbl;
-    }
-
-    inline bool operator==(const CFLItem& rhs) const
-    {
-        return (_src == rhs._src) && (_dst == rhs._dst) && (_lbl == rhs._lbl) && (_attr == rhs._attr);
-    }
-    //@}
-};
-}
-
-
-/*!
- * The hash function for CFLItem
- */
-template<>
-struct std::hash<CREST::CFLItem>
-{
-    size_t operator()(const CREST::CFLItem& item) const
-    {
-        return ((uint64_t) item.src() << 32) | (uint64_t) item.dst();
-    }
+    /// Get number of new edge checks
+    virtual uint64_t getNumOfChecks() = 0;
+    /// Get number of iterations
+    virtual uint32_t getNumOfIterations() = 0;
+    /// solve
+    virtual void solve() = 0;
 };
 
-
-namespace CREST
-{
 /*!
  * Standard CFL-reachability solver
  */
-class StdCFLR
+class StdCFLR : public SolverBase
 {
 public:
     StdCFLR(CFG* grammar, CFLAdjList* graph);
@@ -100,11 +49,14 @@ public:
     CFLAdjList* secGraph();
 
     /// Solve worklist
-    uint64_t solve();
+    void solve() override;
 
     /// Get the number of checks
-    virtual uint64_t getNumOfChecks()
+    uint64_t getNumOfChecks() override
     { return checks; }
+
+    uint32_t getNumOfIterations() override
+    { return 1; }
 
 protected:
     /// Process worklist items

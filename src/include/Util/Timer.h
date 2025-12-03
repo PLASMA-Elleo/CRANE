@@ -21,13 +21,18 @@ public:
     Timer() : _completedTask(false)
     {};
 
+    static std::chrono::time_point<std::chrono::high_resolution_clock> initTime;
+
     /// Get the analyze time, in second
     static double getClk()
-    { return (double) clock() / CLOCKS_PER_SEC; }
+    {
+        auto now = std::chrono::high_resolution_clock::now();
+        return (double) std::chrono::duration_cast<std::chrono::milliseconds>(now - initTime).count() / TIME_INTERVAL;
+    }
 
     /// Start countdown
     template<typename T>
-    static void timedTask(uint32_t timeLimit, T* task)
+    static void timedTask(uint32_t timeLimit, T *task)
     {
         Timer timer;
         std::thread counter([&timer, timeLimit]() { timer.countdown(timeLimit); });

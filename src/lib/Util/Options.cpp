@@ -12,6 +12,12 @@ const OptionAssignTy<uint32_t> Options::TimeLimit(
         24 * 3600
 );
 
+const OptionAssignTy<uint32_t> Options::NumOfThreads(
+        "thread",
+        "Set the number of threads for parallel solvers.  Usage: -thread=[unsigned integer].",
+        1
+);
+
 const OptionAssignTy<bool> Options::SolveCFLR(
         "solve",
         "Perform dynamic CFL-reachability solving.  Usage: -solve=[true|false].",
@@ -23,10 +29,13 @@ const OptionSelectTy Options::Solver(
         "Choose the type of online CFL-reachability solver.  Usage: -solver=[OPTION].",
         CFLRSolverTy::Standard,
         {
-                {"std",    CFLRSolverTy::Standard, "Standard CFL-reachability solver."},
-                {"pocr",   CFLRSolverTy::POCR,     "POCR: partially ordered solver for boosting transitive relations."},
-                {"skewed", CFLRSolverTy::Skewed,   "CFL-reachability with skewed tabulation."},
-                {"npocr",  CFLRSolverTy::NPOCR,    "NPOCR: naive partially ordered solver."}
+                {"std",    CFLRSolverTy::Standard,            "Standard CFL-reachability solver."},
+                {"pocr",   CFLRSolverTy::POCR,                "POCR: partially ordered solver for boosting transitive relations."},
+                {"skewed", CFLRSolverTy::Skewed,              "CFL-reachability with skewed tabulation."},
+                {"npocr",  CFLRSolverTy::NPOCR,               "NPOCR: naive partially ordered solver."},
+                {"span",   CFLRSolverTy::SpanForward,         "Gracfl's forward solver."},
+                {"spanp",  CFLRSolverTy::SpanForwardParallel, "Gracfl's parallel forward solver."},
+                {"spanpo",  CFLRSolverTy::SpanForwardParallelOpt, "Gracfl's parallel forward solver with optProp."}
         }
 );
 
@@ -103,10 +112,11 @@ const OptionAssignTy<bool> Options::HelpInfo(
 );
 
 OptionAssignTy<bool> Options::SimplifyCircularUsage{
-    "simp-circ-usage",
-    "Simplify circular usages of the grammar",
-    true
+        "simp-circ-usage",
+        "Simplify circular usages of the grammar",
+        true
 };
+
 
 const OptionAssignTy<bool> Options::SimplifyG(
         "simplify-cfg",

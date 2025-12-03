@@ -9,16 +9,32 @@
 
 #include <map>
 #include "Util/Util.h"
+#include "GraphBase.h"
 
 namespace CREST
 {
 /**
  * Adjacency-list graph representation
  */
-class CFLAdjList
+class CFLAdjList : public GraphBase
 {
 public:
     using TypedMap = std::unordered_map<Label, BitVector>;
+
+    CFLAdjList* copy();
+
+    /**
+     * @param graph the graph to be written
+     * @param graphFile the graph file name
+     * @param grammar the grammar used to build the graph
+     */
+    void buildGraphFromFile(const std::string &graphFile, CFG &grammar) override;
+    /**
+     * @param graph the graph to be dumped
+     * @param fname the output graph file name
+     * @param grammar the grammar used in the graph
+     */
+    void dumpGraphToFile(const std::string &fname, CFG &grammar) override;
 
     /// node type
     class AdjListNode
@@ -174,24 +190,25 @@ public:
             return false;
         _adjList[src].succMap[lbl].reset(dst);
         _adjList[dst].predMap[lbl].reset(src);
+        return true;
     }
     //@}
 
     /// statistics
     //@{
-    uint32_t numOfNodes()
+    uint32_t numOfNodes() override
     { return _adjList.size(); }
 
-    uint32_t numOfEdges()
+    uint64_t numOfEdges() override
     {
-        uint32_t retval = 0;
+        uint64_t retval = 0;
         for (auto& node : _adjList)
             for (auto& succs : node.second.succMap)
                 retval += succs.second.count();
         return retval;
     }
 
-    uint32_t numOfEdges(CFGSymb s)
+    uint64_t numOfEdges(CFGSymb s) override
     {
         uint32_t retval = 0;
         for (auto& node : _adjList)
