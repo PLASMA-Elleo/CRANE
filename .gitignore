@@ -15,7 +15,6 @@ src/cmake-build-*
 # Executables
 *.out
 *.exe
-bin/
 
 # Generated files from CMake or other tools
 CMakeFiles/
