@@ -13,17 +13,16 @@ using namespace CREST;
 int main(int argc, char* argv[])
 {
     // -------------------------------------------------------------
-    // Mode 1: grammar compilation (original CFGCompilation)
-    // Usage: cflr -c <GRAMMAR>
+    // Mode 1: grammar compilation
+    // Usage: cflr -c <GRAMMAR> [OPTIONS]
     // -------------------------------------------------------------
     if (argc >= 3 && std::string(argv[1]) == "-c")
     {
         std::string cfgFile = argv[2];
-        // Parse options after "-c <GRAMMAR>" so that -simplify-cfg, -optimize-solver, etc. take effect
         if (argc > 3)
         {
             std::vector<char*> optArgv;
-            optArgv.push_back(argv[0]); // program name placeholder
+            optArgv.push_back(argv[0]);
             for (int i = 3; i < argc; ++i)
             {
                 optArgv.push_back(argv[i]);
@@ -51,37 +50,27 @@ int main(int argc, char* argv[])
             return 1;
         }
 
-    //     if (!compiler.generateFinalCode(templatePath.string(), "cflranalyzer.cpp"))
-    //     {
-    //         return 1;
-    //     }
-
-    //     std::cout << "Successfully generated code: cflranalyzer.cpp" << std::endl;
-    //     return 0;
-    // }
-
-
         if (!compiler.generateFinalCode(templatePath.string(), "cflranalyzer.cpp"))
-    {
-        std::cerr << "Failed to generate code: cflranalyzer.cpp" << std::endl;
-        return 1;
-    }
-    std::string cmd = "g++ -std=c++20 -o cflranalyzer cflranalyzer.cpp -O3 -pthread";
-    int ret = std::system(cmd.c_str());
-    if (ret != 0)
-    {
-        std::cerr << "Failed to compile cflranalyzer (exit code " << ret << ")\n";
-        return 1;
-    }
+        {
+            std::cerr << "Failed to generate code: cflranalyzer.cpp" << std::endl;
+            return 1;
+        }
+        std::string cmd = "g++ -std=c++20 -o cflranalyzer cflranalyzer.cpp -O3 -pthread";
+        int ret = std::system(cmd.c_str());
+        if (ret != 0)
+        {
+            std::cerr << "Failed to compile cflranalyzer (exit code " << ret << ")\n";
+            return 1;
+        }
 
-        std::cout << "Successfully generated code: cflranalyzer.cpp" << std::endl;
-        std::cout << "Successfully built executable: cflranalyzer" << std::endl;
-        return 0;
-}
+            std::cout << "Successfully generated code: cflranalyzer.cpp" << std::endl;
+            std::cout << "Successfully built executable: cflranalyzer" << std::endl;
+            return 0;
+    }
 
 
     // -------------------------------------------------------------
-    // Mode 2: original CFL reachability solving
+    // Mode 2: original CFLR
     // Usage: cflr <GRAMMAR> <GRAPH> [OPTIONS]
     // -------------------------------------------------------------
     std::vector<std::string> InFiles = ArgumentProcessor::processArguments(argc, argv);
