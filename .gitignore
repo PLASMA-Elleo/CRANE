@@ -1,6 +1,7 @@
 .idea/
 build/
 src/cmake-build-*
+.idea/
 
 # macOS metadata
 .DS_Store
